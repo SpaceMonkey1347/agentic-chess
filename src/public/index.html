@@ -126,6 +126,20 @@
                                     id="ai-model"
                                     placeholder="gpt-4o"
                                 />
+                                <label>
+                                    <span>Move Timeout</span>
+                                    <button
+                                        type="button"
+                                        class="icon-btn icon-btn--info"
+                                        data-help="moveTimeout"
+                                    >
+                                        ?
+                                    </button>
+                                </label>
+                                <div class="move-timeout">
+                                    <input type="number" class="seconds-input" id="move-timeout" name="seconds" value="300" min="0" max="99999">
+                                    <span class="field-label">Seconds</span>
+                                </div>
                                 <label
                                     for="allow-draw-offer-toggle"
                                     class="toggle-option"

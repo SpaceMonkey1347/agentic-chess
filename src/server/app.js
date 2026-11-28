@@ -13,14 +13,14 @@ app.use(express.urlencoded({ extended: true }))
 app.use(express.json())
 
 app.post('/api/move', async (req, res) => {
-    const { endpoint, apiKey, model, prompt } = req.body ?? {}
+    const { endpoint, apiKey, model, prompt, moveTimeout } = req.body ?? {}
     if (!endpoint || !prompt) {
         return res
             .status(400)
             .json({ error: 'endpoint and prompt are required' })
     }
     try {
-        const text = await requestMove({ endpoint, apiKey, model, prompt })
+        const text = await requestMove({ endpoint, apiKey, model, prompt, moveTimeout })
         res.json({ text })
     } catch (err) {
         res.status(502).json({ error: err?.message ?? String(err) })

@@ -497,6 +497,14 @@ body {
         }
     }
 
+    .move-timeout {
+        & > input {
+            box-sizing: content-box;
+            width: 3ch;
+            appearance: textfield;
+        }
+    }
+
     /* connection result — filled in by main.ts after a Start Game check */
     .connection-result {
         display: flex;

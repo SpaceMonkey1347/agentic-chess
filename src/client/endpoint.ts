@@ -12,6 +12,8 @@ export type EndpointConfig = {
     prompt: string
     /** the template used to answer a draw offer */
     drawPrompt: string
+    /** time in seconds to wait for the ai move */
+    moveTimeout: number
 }
 
 /** which config field the connection check blamed */

@@ -24,6 +24,7 @@ const apiKeyToggleEl = document.getElementById(
     'api-key-visibility-toggle'
 ) as HTMLInputElement | null
 const modelNameEl = document.getElementById('ai-model') as HTMLInputElement
+const moveTimeoutEl = document.getElementById('move-timeout') as HTMLInputElement
 
 apiKeyToggleEl?.addEventListener('change', () => {
     const revealed = apiKeyToggleEl.checked
@@ -106,6 +107,11 @@ const templateHelp = {
             '<p>Keep the <code>MOVE:</code> and <code>DRAW:</code> reply lines ' +
             '— the reply is read from them.</p>',
     },
+    moveTimeout: {
+        title: 'Move Timeout',
+        body:
+            '<p>Time (in seconds) to wait for ai to respond with a move.</p>'
+    }
 } as const
 
 const helpDialog = document.getElementById(
@@ -161,7 +167,9 @@ const readConfig = (): EndpointConfig => {
     const model = modelNameEl?.value || ''
     const prompt = moveTemplateEl?.value || ''
     const drawPrompt = drawTemplateEl?.value || ''
-    return { endpoint, apiKey, model, prompt, drawPrompt }
+    const timeout = moveTimeoutEl.valueAsNumber
+    const moveTimeout = Number.isFinite(timeout) && timeout > 0 ? timeout * 1000 : 300_000;
+    return { endpoint, apiKey, model, prompt, drawPrompt, moveTimeout }
 }
 
 /** the inputs the connection check can point at, keyed by the field it names */

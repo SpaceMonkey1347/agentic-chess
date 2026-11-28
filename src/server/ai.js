@@ -6,7 +6,8 @@ const chatURL = (endpoint) => {
         : `${base}/v1/chat/completions`
 }
 
-export async function requestMove({ endpoint, apiKey, model, prompt }) {
+export async function requestMove({ endpoint, apiKey, model, prompt, moveTimeout }) {
+    const timeout = Number.isFinite(moveTimeout) && moveTimeout > 0 ? moveTimeout : 300_000
     const res = await fetch(chatURL(endpoint), {
         method: 'POST',
         headers: {
@@ -19,7 +20,7 @@ export async function requestMove({ endpoint, apiKey, model, prompt }) {
             stream: false,
             temperature: 0,
         }),
-        signal: AbortSignal.timeout(120_000),
+        signal: AbortSignal.timeout(timeout),
     })
     if (!res.ok) {
         throw new Error(
