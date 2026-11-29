@@ -49,3 +49,7 @@ Thumbs.db
 ehthumbs.db
 
 pnpm-lock.yaml
+pnpm-workspace.yaml
+
+*.md
+*.svg

@@ -11,8 +11,8 @@
     "dev:build": "node esbuild.mjs --watch",
     "build": "node esbuild.mjs",
     "server": "node src/server/server.js",
-    "format": "prettier --write src/",
-    "format:check": "prettier --check src/",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
