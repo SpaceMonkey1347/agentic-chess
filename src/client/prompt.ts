@@ -1,5 +1,5 @@
 import type { Chess } from 'chess.js'
-import type { Side } from './game'
+import type { Side } from './game.ts'
 
 type keywordEntry =
     string | string[] | ((game: Chess) => string | string[] | undefined)

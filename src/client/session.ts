@@ -42,7 +42,7 @@ export interface GameState {
     thinking: boolean
     /** the AI's move can be asked for again: its turn, or it just moved */
     canRegenerate: boolean
-    /** number of plys played */
+    /** has the player made thier first move */
     playerMoved: boolean
 }
 

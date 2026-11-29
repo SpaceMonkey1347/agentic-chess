@@ -62,6 +62,7 @@ export interface Game {
 
 export function createGame(): Game {
     const game = new Chess()
+    const startingPosition = game.fen()
 
     /** set when the game ended off the board, so result() can report it */
     let endedBy: string | undefined
@@ -144,8 +145,8 @@ export function createGame(): Game {
         const history = game.history({ verbose: true })
         const move = history[Math.max(0, Math.min(ply, history.length)) - 1]
         if (!move) {
-            // chess.js keeps no entry for the start position, so rebuild it
-            return { fen: new Chess().fen(), turn: 'w', check: false }
+            // chess.js keeps no entry for the start position
+            return { fen: startingPosition, turn: 'w', check: false }
         }
         const board = new Chess(move.after)
         return {
