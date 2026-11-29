@@ -1,5 +1,3 @@
-import htmx from 'htmx.org'
-
 import { randomBot, switchableBot } from './game.ts'
 import type { Side } from './game.ts'
 import { buildMovePrompt, defaultDrawOfferPrompt } from './prompt.ts'
@@ -7,14 +5,6 @@ import { createSession } from './session.ts'
 import type { GameState } from './session.ts'
 import { checkConnection, createEndpointBot } from './endpoint.ts'
 import type { CheckResult, ConfigField, EndpointConfig } from './endpoint.ts'
-
-declare global {
-    interface Window {
-        htmx: typeof htmx
-    }
-}
-
-window.htmx = htmx
 
 const apiEndpointEl = document.getElementById(
     'api-endpoint'
