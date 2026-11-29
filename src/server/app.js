@@ -20,7 +20,13 @@ app.post('/api/move', async (req, res) => {
             .json({ error: 'endpoint and prompt are required' })
     }
     try {
-        const text = await requestMove({ endpoint, apiKey, model, prompt, moveTimeout })
+        const text = await requestMove({
+            endpoint,
+            apiKey,
+            model,
+            prompt,
+            moveTimeout,
+        })
         res.json({ text })
     } catch (err) {
         res.status(502).json({ error: err?.message ?? String(err) })
