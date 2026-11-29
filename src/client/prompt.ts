@@ -12,6 +12,10 @@ const pgn = (game: Chess): string => {
     return game.pgn()
 }
 
+const ascii = (game: Chess): string => {
+    return game.ascii()
+}
+
 const legalMoves = (game: Chess): string[] => {
     return game.moves()
 }
@@ -29,9 +33,10 @@ const lastMove = (game: Chess): string => {
 const keywords = new Map<string, keywordEntry>([
     ['FEN', fen],
     ['PGN', pgn],
+    ['asciiBoard', ascii],
     ['moveHistory', moveHistory],
-    ['lastMove', lastMove],
     ['legalMoves', legalMoves],
+    ['lastMove', lastMove],
 ])
 
 /**

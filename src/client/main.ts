@@ -91,7 +91,7 @@ const templateHelp = {
         body:
             "<p>The prompt sent on the AI's turn, before each of its moves.</p>" +
             '<p>Placeholders are filled in before sending: <code>[FEN]</code>, ' +
-            '<code>[PGN]</code>, <code>[moveHistory]</code>, ' +
+            '<code>[PGN]</code>, <code>[asciiBoard]</code>, <code>[moveHistory]</code>, ' +
             '<code>[lastMove]</code>, <code>[legalMoves]</code>, ' +
             '<code>[playerColor]</code>, <code>[aiColor]</code>.</p>' +
             '<p>Keep the reply-format lines — <code>MOVE:</code>, plus ' +
