@@ -1,7 +1,10 @@
 import * as esbuild from 'esbuild'
 import { sassPlugin } from 'esbuild-sass-plugin'
 
-const isProd = process.env.NODE_ENV === 'PRODUCTION'
+import { loadEnv } from './loadEnv.js'
+
+const isProd = process.argv.includes('--prod')
+loadEnv(isProd ? 'production' : 'development')
 const watchFlag = process.argv.includes('--watch')
 
 const ctx = await esbuild.context({

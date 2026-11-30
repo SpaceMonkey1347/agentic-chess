@@ -6,11 +6,11 @@
     "type": "module",
     "scripts": {
         "dev:sync": "concurrently \"pnpm run dev:build\" \"pnpm run dev:server\" \"pnpm run dev:bs\"",
-        "dev:bs": "browser-sync start --proxy 'localhost:3000' --files 'src/public/**/*,dist/**/*' --no-open --listen localhost",
+        "dev:bs": "node dev-bs.js",
         "dev:server": "node --watch --watch-preserve-output src/server/server.js",
-        "dev:build": "node esbuild.mjs --watch",
-        "build": "node esbuild.mjs",
-        "server": "node src/server/server.js",
+        "dev:build": "node esbuild.js --watch",
+        "build": "node esbuild.js --prod",
+        "server": "node src/server/server.js --prod",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "test": "echo \"Error: no test specified\" && exit 1"
