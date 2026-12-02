@@ -17,7 +17,7 @@ const BOT_MOVE_DELAY_MS = 300
 
 export interface Session {
     /** reset and start a new game with the player on the given side */
-    startGame(side: Side): void
+    startGame(side: Side, fen: string): void
     /** the player aborts game before thier first move */
     abort(): void
     /** the player gives up */
@@ -457,7 +457,7 @@ export function createSession(
         finish()
     }
 
-    const startGame = (side: Side) => {
+    const startGame = (side: Side, fen: string) => {
         cancelBotMove()
         setThinking(false)
         hideDrawOffer()
@@ -467,7 +467,7 @@ export function createSession(
         inProgress = true
         playingAs = side
         goLive()
-        game.reset()
+        game.start(fen)
         render()
         if (!isPlayerTurn()) {
             scheduleBotMove()

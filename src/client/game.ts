@@ -1,4 +1,4 @@
-import { Chess } from 'chess.js'
+import { Chess, validateFen } from 'chess.js'
 
 import type { Key } from '@lichess-org/chessground/types'
 
@@ -58,6 +58,8 @@ export interface Game {
     /** record an ending that did not happen on the board (resign, agreed draw) */
     conclude(text: string): void
     reset(): void
+    /** start game and load postion, return error string if fen is invalid */
+    start(fen: string | undefined): void | string
 }
 
 export function createGame(): Game {
@@ -189,6 +191,20 @@ export function createGame(): Game {
             endedBy = undefined
             game.reset()
         },
+        start: (fen: string) => {
+            endedBy = undefined
+            console.log(fen)
+            if (!fen) {
+                game.reset()
+                return
+            }
+            const result = validateFen(fen)
+            if (result.ok) {
+                game.load(fen)
+            } else {
+                return result.error
+            }
+        }
     }
 }
 

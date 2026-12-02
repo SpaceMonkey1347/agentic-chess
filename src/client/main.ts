@@ -103,6 +103,10 @@ const templateHelp = {
         title: 'Move Timeout',
         body: '<p>Time (in seconds) to wait for ai to respond with a move.</p>',
     },
+    playFromFEN: {
+        title: 'Play From FEN',
+        body: '<p>Start from position. Paste in a position string in Forsyth–Edwards Notation (FEN).</p>'
+    }
 } as const
 
 const helpDialog = document.getElementById(
@@ -299,6 +303,8 @@ const renderGameState = (state: GameState) => {
     }
 }
 
+const fenInput = document.getElementById('fen-input') as HTMLInputElement | null
+
 const boardEl = document.getElementById('chessboard')
 
 if (boardEl) {
@@ -333,11 +339,12 @@ if (boardEl) {
      * The random bot talks to nobody, so it skips the check.
      */
     const startValidatedGame = async () => {
+        const fen = fenInput?.value || ''
         clearFieldErrors()
         clearConnectionResult()
         if (playRandomBotToggle?.checked) {
             focusSession()
-            session.startGame(chosenSide())
+            session.startGame(chosenSide(), fen)
             return
         }
         if (startButton) {
@@ -376,7 +383,7 @@ if (boardEl) {
         }
         showConnectionResult('ok', 'Connected', 'The endpoint answered.')
         focusSession()
-        session.startGame(chosenSide())
+        session.startGame(chosenSide(), fen)
     }
 
     const start = () => void startValidatedGame()
