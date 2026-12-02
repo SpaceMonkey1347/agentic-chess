@@ -1,4 +1,4 @@
-// 9 ── tabs ─────────────────────────────────────────────────────────────────
+// CSS-only tabs and the "play random bot" collapse
 
 /* CSS-only tabs: the checked radio styles its label and shows its panel */
 @each $tab in config, session {
@@ -17,15 +17,14 @@
     }
 }
 
-/* the history panel fills the column and stops there, less the tab bar above it,
-   so a long move list scrolls inside it with the nav buttons still on the bottom */
+/* the history panel fills the column less the tab bar, so a long move list
+   scrolls inside it with the nav buttons still on the bottom */
 #tab-session:checked ~ #panel-session {
     max-height: calc(var(--row-height) - var(--tab-bar-height));
 }
 
-/* "Play Random Bot Instead": checking it collapses every setting above the
-   toggle, so the panel closes up and the toggle becomes the panel's top.
-   grid-template-rows 1fr→0fr animates an auto height to zero. */
+/* "Play Random Bot Instead" collapses every setting above the toggle, so the
+   toggle becomes the panel's top; 1fr→0fr animates the auto height to zero */
 .settings-above {
     display: grid;
     grid-template-rows: 1fr;

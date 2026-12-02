@@ -5,21 +5,8 @@
 // so the board never overflows and the move list scrolls inside the sidebar
 // instead of stretching the page.
 //
-// Partials, loaded in this order. The order is the cascade, so keep it:
-//
-//   1  vendor                       chessground, from node_modules
-//   2  abstracts/tokens             colours, metrics, derived sizes
-//   3  abstracts/mixins
-//   4  base/base
-//   5  layout/layout                navbar, game row, board
-//   6  layout/sidebar               sidebar shell, tab bar
-//   7  panels/panel                 .tab-panel: shell, fields, buttons, switches,
-//                                   connection result
-//   8  panels/tabs                  checked-tab rules, "play random bot" collapse
-//   9  panels/session               move history and game controls
-//  10  components/promotion
-//  11  components/help-overlay
-//  12  responsive/narrow            stacked layout
+// Each partial carries its own banner. The @use order below is the cascade, so
+// keep it when adding a file.
 
 @use '@lichess-org/chessground/assets/chessground.base.css' as *;
 @use '@lichess-org/chessground/assets/chessground.brown.css' as *;

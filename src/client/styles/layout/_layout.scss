@@ -1,4 +1,4 @@
-// 5 ── layout ───────────────────────────────────────────────────────────────
+// navbar, game row, board
 
 .navbar {
     flex: none;
@@ -39,8 +39,7 @@
     padding: var(--gap);
 }
 
-/* board holder: shrink-wraps the board so board + sidebar stay a centered group;
-   the board is pinned to the top like lichess rather than floating mid-page */
+/* board holder: shrink-wraps the board so it stays pinned to the top of the row */
 .game-wrapper > .board-container {
     flex: 0 0 auto;
     min-height: 0;
@@ -53,8 +52,8 @@
     width: var(--board-size);
     aspect-ratio: 1;
     border-radius: 6px;
-    /* chessground draws its coord labels partly outside the board box; clip them
-       so they don't add a page scrollbar when the board fills the height */
+    /* clip chessground's coord labels: they overhang the board box and otherwise
+       add a page scrollbar */
     overflow: hidden;
     box-shadow:
         0 0 0 1px #ffffff14,

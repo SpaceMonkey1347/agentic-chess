@@ -1,9 +1,9 @@
 @use '../abstracts/mixins' as *;
 
-// 10 ── session ─────────────────────────────────────────────────────────────
+// the move history panel and its controls
 
-/* the history panel is itself a .tab-panel, so its buttons and fields reuse the
-   section 7 look and only the sizes below are overridden */
+/* this is a .tab-panel, so its buttons inherit the base look from
+   panels/panel.scss and only the sizes below are overridden */
 #panel-session {
     padding: 8px 0 0;
     overflow: hidden;

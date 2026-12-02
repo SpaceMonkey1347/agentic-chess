@@ -1,5 +1,9 @@
 @use '../abstracts/mixins' as *;
 
+// the .tab-panel: shell, fields, buttons, switches, connection result
+
+/* both panels: a scrolling column of controls, its own height set by the radio
+   rules in panels/tabs.scss */
 .tab-panel {
     display: none;
     flex: 1 1 auto;
@@ -10,7 +14,7 @@
     overflow-y: auto;
     @include thin-scrollbar;
 
-    // 7 ── controls ────────────────────────────────────────────────────────
+    // fields and buttons
 
     /* .field-label: for text that isn't tied to a control */
     label,
@@ -87,9 +91,8 @@
         cursor: pointer;
     }
 
-    /* the side picker's hidden radios sit inside the panel, where width:100%
-       above wins on specificity and stretches them (invisible, but wide enough
-       to give the page a horizontal scrollbar) */
+    /* the width:100% above stretches the hidden radios too, so keep them at 1px:
+       stretched, they are wide enough to add a horizontal scrollbar */
     input.radio-input {
         width: 1px;
         height: 1px;
@@ -242,7 +245,7 @@
         pointer-events: none;
     }
 
-    /* the eye: its mask swaps colour source when the checkbox is checked */
+    /* the eye icon: checked swaps the mask for the crossed-out eye */
     .show-hide-img {
         display: block;
         width: 20px;
@@ -336,7 +339,7 @@
         }
     }
 
-    // 8 ── result ──────────────────────────────────────────────────────────
+    // connection result
 
     /* connection result — filled in by main.ts after a Start Game check */
     .connection-result {

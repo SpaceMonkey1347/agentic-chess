@@ -1,4 +1,4 @@
-// 6 ── sidebar ──────────────────────────────────────────────────────────────
+// sidebar shell, tab bar, tabs
 
 #sidebar {
     flex: 0 0 var(--sidebar-width);
@@ -53,6 +53,3 @@
         color: var(--text);
     }
 }
-
-/* both panels: a scrolling column of controls, its own height set by the radio
-   rules in section 9 */
