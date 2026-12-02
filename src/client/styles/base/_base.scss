@@ -1,0 +1,35 @@
+// 4 ── base ──────────────────────────────────────────────────────────────────
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--text);
+}
+
+::selection {
+    color: var(--bg);
+    background-color: var(--accent);
+}
+
+body {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    /* faint lift at the top so the empty space doesn't read as flat black */
+    background-image: radial-gradient(
+        110% 80% at 50% 0,
+        #221e1a 0%,
+        transparent 70%
+    );
+    font-family:
+        system-ui,
+        -apple-system,
+        'Segoe UI',
+        Roboto,
+        sans-serif;
+}

@@ -1,0 +1,39 @@
+// 2 ── tokens ────────────────────────────────────────────────────────────────
+
+/* warm charcoal + soft gold, chosen to sit next to the wooden board */
+:root {
+    /* surfaces */
+    --bg: #1a1816;
+    --panel-bg: #242120;
+    --line: #3b3633;
+    --promotion-bg: #f0d9b5; /* the board's light squares */
+
+    /* text */
+    --text: #ece5da;
+    --muted: #a49c92;
+
+    /* accent, plus the shades it takes when hovered, pressed or focused */
+    --accent: #e0ad6a;
+    --accent-hover: #ecc287;
+    --accent-active: #cf9a53;
+    --accent-focus: #e0ad6a26;
+
+    /* status */
+    --ok: #82b48c;
+    --err: #cf7a74;
+    --err-focus: #c9736e26;
+
+    /* metrics */
+    --gap: 12px;
+    --navbar-height: 52px;
+    --tab-bar-height: 41px;
+    --sidebar-width: 340px;
+
+    /* what's left under the navbar: the height the board/sidebar row may use */
+    --row-height: calc(100dvh - var(--navbar-height) - 2 * var(--gap));
+    /* square board: the smaller of the space left of the sidebar and the row */
+    --board-size: min(
+        calc(100vw - var(--sidebar-width) - 3 * var(--gap)),
+        var(--row-height)
+    );
+}

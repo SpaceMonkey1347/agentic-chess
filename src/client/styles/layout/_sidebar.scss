@@ -1,0 +1,58 @@
+// 6 ── sidebar ──────────────────────────────────────────────────────────────
+
+#sidebar {
+    flex: 0 0 var(--sidebar-width);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    background-color: var(--panel-bg);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px #ffffff0a;
+}
+
+.tabs {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* hidden radios driving the CSS-only tabs and the side picker */
+.radio-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.tab-bar {
+    flex: none;
+    display: flex;
+    border-bottom: 1px solid var(--line);
+}
+
+.tab {
+    flex: 1 1 0;
+    margin-bottom: -1px;
+    padding: 10px 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    user-select: none;
+    transition:
+        color 0.12s,
+        border-color 0.12s;
+
+    &:hover {
+        color: var(--text);
+    }
+}
+
+/* both panels: a scrolling column of controls, its own height set by the radio
+   rules in section 9 */

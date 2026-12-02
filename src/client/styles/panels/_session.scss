@@ -1,0 +1,164 @@
+@use '../abstracts/mixins' as *;
+
+// 10 ── session ─────────────────────────────────────────────────────────────
+
+/* the history panel is itself a .tab-panel, so its buttons and fields reuse the
+   section 7 look and only the sizes below are overridden */
+#panel-session {
+    padding: 8px 0 0;
+    overflow: hidden;
+
+    /* the move list takes the slack; the rows under it are pinned to the bottom */
+    .move-history {
+        flex: 1 1 auto;
+        min-height: 0;
+        margin: 0;
+        padding: 0 8px;
+        overflow-y: auto;
+        list-style: none;
+        font-variant-numeric: tabular-nums;
+        @include thin-scrollbar;
+
+        li {
+            display: grid;
+            grid-template-columns: 2.5em 1fr 1fr;
+            align-items: center;
+            border-radius: 4px;
+
+            &:nth-child(odd) {
+                background-color: #ffffff0a;
+            }
+        }
+
+        .move-no {
+            padding: 5px 8px;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .move {
+            padding: 5px 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+
+            &:hover {
+                color: var(--accent);
+            }
+
+            /* the move that produced the position on the board */
+            &.is-current {
+                color: var(--accent);
+                font-weight: 600;
+            }
+        }
+    }
+
+    .move-nav {
+        flex: none;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        padding: 8px;
+        border-top: 1px solid var(--line);
+
+        button {
+            margin: 0;
+            padding: 8px 0;
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+    }
+
+    /* the result, shown under the move list once the game is over */
+    .game-status {
+        flex: none;
+        margin: 0;
+        padding: 10px 16px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text);
+        border-top: 1px solid var(--line);
+    }
+
+    /* the AI's move: regenerate any time, cancel while it is in flight */
+    .ai-turn {
+        flex: none;
+        display: flex;
+        gap: 6px;
+        padding: 8px;
+        border-top: 1px solid var(--line);
+
+        &[hidden] {
+            display: none;
+        }
+
+        button {
+            flex: 1 1 0;
+            margin: 0;
+            padding: 8px 0;
+            font-size: 0.85rem;
+        }
+
+        button[hidden] {
+            display: none;
+        }
+    }
+
+    /* the AI's draw offer, answered from the move history tab */
+    .draw-offer {
+        flex: none;
+        display: grid;
+        gap: 8px;
+        padding: 10px 16px;
+        border-top: 1px solid var(--line);
+        border-left: 3px solid var(--accent);
+        background-color: var(--panel-bg);
+
+        &[hidden] {
+            display: none;
+        }
+
+        .draw-offer-text {
+            margin: 0;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .draw-offer-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        button {
+            margin: 0;
+            padding: 8px 0;
+            font-size: 0.85rem;
+        }
+    }
+
+    .game-actions {
+        flex: none;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        padding: 8px;
+        border-top: 1px solid var(--line);
+
+        button {
+            margin: 0;
+            padding: 8px 0;
+            font-size: 0.85rem;
+        }
+
+        /* resign is the destructive one */
+        #end-game:hover {
+            color: var(--err);
+            border-color: var(--err);
+        }
+    }
+}

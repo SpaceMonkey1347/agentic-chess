@@ -1,0 +1,27 @@
+// 13 ── narrow ──────────────────────────────────────────────────────────────
+
+/* stack the sidebar under the board on narrow screens */
+@media (max-width: 760px) {
+    .game-wrapper {
+        flex-direction: column;
+        justify-content: flex-start;
+    }
+
+    .game-wrapper > .board-container {
+        width: 100%;
+    }
+
+    .chessground {
+        width: 100%;
+    }
+
+    #sidebar {
+        flex: 1 1 auto;
+        width: 100%;
+    }
+
+    /* the page scrolls in the stacked layout, so the history panel grows too */
+    #tab-session:checked ~ #panel-session {
+        max-height: none;
+    }
+}

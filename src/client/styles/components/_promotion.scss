@@ -1,0 +1,50 @@
+// 11 ── promotion ───────────────────────────────────────────────────────────
+
+/* promotion dialog: markup lives inside .cg-wrap so it reuses the board pieces */
+.promotion {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background-color: #00000073;
+
+    &[hidden] {
+        display: none;
+    }
+
+    /* the column of choices, placed over the promoting pawn's file */
+    .promotion-column {
+        position: absolute;
+        left: var(--promotion-left, 0%);
+        top: var(--promotion-top, 0%);
+        width: 12.5%;
+        height: 50%;
+        display: flex;
+        flex-direction: var(--promotion-flow, column);
+    }
+
+    .promotion-choice {
+        flex: 1 1 0;
+        padding: 0;
+        background-color: var(--promotion-bg);
+        border: 0;
+        cursor: pointer;
+        transition: background-color 0.12s;
+
+        &:hover,
+        &:focus-visible {
+            outline: none;
+            background-color: var(--accent);
+        }
+
+        /* the board stylesheet paints the pieces but sizes them for a square */
+        piece {
+            display: block;
+            position: static;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            z-index: auto;
+            pointer-events: none;
+        }
+    }
+}

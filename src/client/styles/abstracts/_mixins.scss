@@ -1,0 +1,13 @@
+// 3 ── mixins ────────────────────────────────────────────────────────────────
+
+/* thin scrollbar in the panel colours */
+@mixin thin-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+}
+
+/* the ring a focused field gets: $color borders it, $halo glows behind it */
+@mixin field-focus($color, $halo) {
+    border-color: $color;
+    box-shadow: 0 0 0 3px $halo;
+}

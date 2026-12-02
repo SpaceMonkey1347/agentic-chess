@@ -1,0 +1,55 @@
+// 9 ── tabs ─────────────────────────────────────────────────────────────────
+
+/* CSS-only tabs: the checked radio styles its label and shows its panel */
+@each $tab in config, session {
+    #tab-#{$tab}:checked ~ .tab-bar [for='tab-#{$tab}'] {
+        color: var(--text);
+        border-bottom-color: var(--accent);
+    }
+
+    #tab-#{$tab}:focus-visible ~ .tab-bar [for='tab-#{$tab}'] {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+    }
+
+    #tab-#{$tab}:checked ~ #panel-#{$tab} {
+        display: flex;
+    }
+}
+
+/* the history panel fills the column and stops there, less the tab bar above it,
+   so a long move list scrolls inside it with the nav buttons still on the bottom */
+#tab-session:checked ~ #panel-session {
+    max-height: calc(var(--row-height) - var(--tab-bar-height));
+}
+
+/* "Play Random Bot Instead": checking it collapses every setting above the
+   toggle, so the panel closes up and the toggle becomes the panel's top.
+   grid-template-rows 1fr→0fr animates an auto height to zero. */
+.settings-above {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition:
+        grid-template-rows 0.3s ease,
+        opacity 0.25s ease;
+}
+
+.settings-above-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 0;
+    overflow: hidden;
+    transition: visibility 0s 0s;
+}
+
+#panel-config:has(#play-random-bot:checked) .settings-above {
+    grid-template-rows: 0fr;
+    opacity: 0;
+}
+
+/* hold the clipped fields out of the tab order once the collapse finishes */
+#panel-config:has(#play-random-bot:checked) .settings-above-inner {
+    visibility: hidden;
+    transition-delay: 0.3s;
+}
