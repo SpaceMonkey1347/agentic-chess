@@ -1,35 +1,85 @@
+// Agentic Chess stylesheet.
+//
+// body is a column: .navbar, then one .game-wrapper row holding the square board
+// and #sidebar. --row-height and --board-size size both halves from the viewport,
+// so the board never overflows and the move list scrolls inside the sidebar
+// instead of stretching the page.
+//
+//   1  vendor      chessground
+//   2  tokens      colours, metrics, derived sizes
+//   3  mixins
+//   4  base
+//   5  layout      navbar, game row, board
+//   6  sidebar     tabs and panel shells
+//   7  controls    panel fields, buttons and switches
+//   8  result      connection check box
+//   9  tabs        checked-tab styling and the "play random bot" collapse
+//  10  session     move history and game controls
+//  11  promotion   dialog over the board
+//  12  help        template help dialog
+//  13  narrow      stacked layout
+
+// 1 ── vendor ────────────────────────────────────────────────────────────────
+
 @use '@lichess-org/chessground/assets/chessground.base.css' as *;
 @use '@lichess-org/chessground/assets/chessground.brown.css' as *;
 @use '@lichess-org/chessground/assets/chessground.cburnett.css' as *;
 
-$accent-focus: #e0ad6a26;
-$accent-hover: #ecc287;
-$accent-active: #cf9a53;
+// 2 ── tokens ────────────────────────────────────────────────────────────────
 
 /* warm charcoal + soft gold, chosen to sit next to the wooden board */
 :root {
+    /* surfaces */
     --bg: #1a1816;
     --panel-bg: #242120;
-    --promotion-bg: #f0d9b5;
     --line: #3b3633;
+    --promotion-bg: #f0d9b5; /* the board's light squares */
+
+    /* text */
     --text: #ece5da;
     --muted: #a49c92;
+
+    /* accent, plus the shades it takes when hovered, pressed or focused */
     --accent: #e0ad6a;
+    --accent-hover: #ecc287;
+    --accent-active: #cf9a53;
+    --accent-focus: #e0ad6a26;
+
+    /* status */
     --ok: #82b48c;
     --err: #cf7a74;
+    --err-focus: #c9736e26;
+
+    /* metrics */
     --gap: 12px;
     --navbar-height: 52px;
     --tab-bar-height: 41px;
     --sidebar-width: 340px;
-    /* height the board/sidebar row can occupy: what's left under the navbar */
+
+    /* what's left under the navbar: the height the board/sidebar row may use */
     --row-height: calc(100dvh - var(--navbar-height) - 2 * var(--gap));
-    /* square board: the smaller of the space left of the sidebar and the space
-       left under the navbar, so it fills the page without overflowing */
+    /* square board: the smaller of the space left of the sidebar and the row */
     --board-size: min(
         calc(100vw - var(--sidebar-width) - 3 * var(--gap)),
         var(--row-height)
     );
 }
+
+// 3 ── mixins ────────────────────────────────────────────────────────────────
+
+/* thin scrollbar in the panel colours */
+@mixin thin-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+}
+
+/* the ring a focused field gets: $color borders it, $halo glows behind it */
+@mixin field-focus($color, $halo) {
+    border-color: $color;
+    box-shadow: 0 0 0 3px $halo;
+}
+
+// 4 ── base ──────────────────────────────────────────────────────────────────
 
 * {
     box-sizing: border-box;
@@ -64,6 +114,8 @@ body {
         Roboto,
         sans-serif;
 }
+
+// 5 ── layout ───────────────────────────────────────────────────────────────
 
 .navbar {
     flex: none;
@@ -104,9 +156,9 @@ body {
     padding: var(--gap);
 }
 
-/* board holder: shrink-wraps the board so board+sidebar stay a centered group;
+/* board holder: shrink-wraps the board so board + sidebar stay a centered group;
    the board is pinned to the top like lichess rather than floating mid-page */
-.game-wrapper > div {
+.game-wrapper > .board-container {
     flex: 0 0 auto;
     min-height: 0;
     display: flex;
@@ -118,13 +170,15 @@ body {
     width: var(--board-size);
     aspect-ratio: 1;
     border-radius: 6px;
-    /* chessground draws its coord labels partly outside the board box; clip
-       them so they don't add a page scrollbar when the board fills the height */
+    /* chessground draws its coord labels partly outside the board box; clip them
+       so they don't add a page scrollbar when the board fills the height */
     overflow: hidden;
     box-shadow:
         0 0 0 1px #ffffff14,
         0 14px 34px #00000080;
 }
+
+// 6 ── sidebar ──────────────────────────────────────────────────────────────
 
 #sidebar {
     flex: 0 0 var(--sidebar-width);
@@ -180,6 +234,8 @@ body {
     }
 }
 
+/* both panels: a scrolling column of controls, its own height set by the radio
+   rules in section 9 */
 .tab-panel {
     display: none;
     flex: 1 1 auto;
@@ -188,8 +244,9 @@ body {
     min-height: 0;
     padding: 16px;
     overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--line) transparent;
+    @include thin-scrollbar;
+
+    // 7 ── controls ────────────────────────────────────────────────────────
 
     /* .field-label: for text that isn't tied to a control */
     label,
@@ -199,7 +256,7 @@ body {
         color: var(--muted);
     }
 
-    /* side picker: two radio labels shown as a segmented control */
+    /* side picker: radio labels shown as a segmented control */
     .side-options {
         display: flex;
         gap: 6px;
@@ -229,12 +286,13 @@ body {
         }
     }
 
-    #side-random:checked ~ .side-options [for='side-random'],
-    #side-white:checked ~ .side-options [for='side-white'],
-    #side-black:checked ~ .side-options [for='side-black'] {
-        color: var(--bg);
-        background-color: var(--accent);
-        border-color: var(--accent);
+    /* the picked side lights up gold */
+    @each $side in random, white, black {
+        #side-#{$side}:checked ~ .side-options [for='side-#{$side}'] {
+            color: var(--bg);
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
     }
 
     input,
@@ -257,8 +315,7 @@ body {
 
         &:focus {
             outline: none;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px var(--accent-focus);
+            @include field-focus(var(--accent), var(--accent-focus));
         }
     }
 
@@ -266,9 +323,9 @@ body {
         cursor: pointer;
     }
 
-    /* the hidden radios driving the side picker sit inside the panel, where
-       the width:100% above wins on specificity and stretches them (invisible,
-       but wide enough to give the page a horizontal scrollbar) */
+    /* the side picker's hidden radios sit inside the panel, where width:100%
+       above wins on specificity and stretches them (invisible, but wide enough
+       to give the page a horizontal scrollbar) */
     input.radio-input {
         width: 1px;
         height: 1px;
@@ -277,20 +334,20 @@ body {
     textarea {
         height: 5lh;
         max-height: 14lh;
+
         &:focus {
             height: auto;
             field-sizing: content;
         }
     }
 
-    /* a config field the connection check blamed */
+    /* a field the connection check blamed */
     input.field-invalid,
     textarea.field-invalid {
         border-color: var(--err);
 
         &:focus {
-            border-color: var(--err);
-            box-shadow: 0 0 0 3px #c9736e26;
+            @include field-focus(var(--err), var(--err-focus));
         }
     }
 
@@ -330,68 +387,69 @@ body {
             cursor: default;
             pointer-events: none;
         }
-    }
 
-    /* primary action: solid gold with dark text */
-    button.primary {
-        margin-top: 1rem;
-        color: var(--bg);
-        background-color: var(--accent);
-        border-color: var(--accent);
+        /* primary action: solid gold with dark text */
+        &.primary {
+            margin-top: 1rem;
+            color: var(--bg);
+            background-color: var(--accent);
+            border-color: var(--accent);
 
-        &:hover {
-            background-color: $accent-hover;
-            border-color: $accent-hover;
+            &:hover {
+                background-color: var(--accent-hover);
+                border-color: var(--accent-hover);
+            }
+
+            &:active {
+                background-color: var(--accent-active);
+                border-color: var(--accent-active);
+            }
         }
 
-        &:active {
-            background-color: $accent-active;
-            border-color: $accent-active;
-        }
-    }
+        /* icon button whose label slides in above it on hover */
+        &.icon-btn {
+            position: relative;
+            display: inline;
+            margin: 0;
+            padding: 4px;
+            height: 1.6rem;
+            font-size: 0.8rem;
+            aspect-ratio: 1/1;
+            border-radius: 8px;
 
-    button.icon-btn {
-        position: relative;
-        display: inline;
-        margin: 0;
-        padding: 4px;
-        height: 1.6rem;
-        font-size: 0.8rem;
-        aspect-ratio: 1/1;
-        border-radius: 8px;
-        &::before {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -1.8rem);
-            white-space: nowrap;
-            display: none;
-            opacity: 0;
-            transition:
-                opacity 0.3s,
-                display 0.3s allow-discrete;
-        }
-        &:hover::before {
-            opacity: 1;
-            display: block;
-            @starting-style {
+            &::before {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -1.8rem);
+                white-space: nowrap;
+                display: none;
                 opacity: 0;
+                transition:
+                    opacity 0.3s,
+                    display 0.3s allow-discrete;
+            }
+
+            &:hover::before {
+                opacity: 1;
+                display: block;
+
+                @starting-style {
+                    opacity: 0;
+                }
+            }
+
+            &.icon-btn--info::before {
+                content: 'Click for help';
+            }
+
+            &.icon-btn--reset::before {
+                content: 'Reset to default';
             }
         }
     }
 
-    button.icon-btn--info {
-        &::before {
-            content: 'Click for help';
-        }
-    }
-
-    button.icon-btn--reset {
-        &::before {
-            content: 'Reset to default';
-        }
-    }
-
+    /* label + control on one line, e.g. the API key and its eye icon */
     .field-row {
         display: flex;
         align-items: center;
@@ -420,6 +478,7 @@ body {
         pointer-events: none;
     }
 
+    /* the eye: its mask swaps colour source when the checkbox is checked */
     .show-hide-img {
         display: block;
         width: 20px;
@@ -458,9 +517,12 @@ body {
             opacity: 0;
             pointer-events: none;
         }
+
         span {
             user-select: none;
         }
+
+        /* the track, with the knob as ::after */
         div {
             position: relative;
             order: -1;
@@ -501,6 +563,7 @@ body {
         }
     }
 
+    /* number input: just wide enough for the number, so the label sits next to it */
     .move-timeout {
         & > input {
             box-sizing: content-box;
@@ -508,6 +571,8 @@ body {
             appearance: textfield;
         }
     }
+
+    // 8 ── result ──────────────────────────────────────────────────────────
 
     /* connection result — filled in by main.ts after a Start Game check */
     .connection-result {
@@ -583,7 +648,7 @@ body {
 
         .connection-dot {
             background-color: var(--err);
-            box-shadow: 0 0 0 3px #c9736e26;
+            box-shadow: 0 0 0 3px var(--err-focus);
         }
 
         strong,
@@ -597,22 +662,23 @@ body {
     }
 }
 
-/* CSS-only tabs: the checked radio switches the visible label + panel */
-#tab-config:checked ~ .tab-bar [for='tab-config'],
-#tab-session:checked ~ .tab-bar [for='tab-session'] {
-    color: var(--text);
-    border-bottom-color: var(--accent);
-}
+// 9 ── tabs ─────────────────────────────────────────────────────────────────
 
-#tab-config:focus-visible ~ .tab-bar [for='tab-config'],
-#tab-session:focus-visible ~ .tab-bar [for='tab-session'] {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
-}
+/* CSS-only tabs: the checked radio styles its label and shows its panel */
+@each $tab in config, session {
+    #tab-#{$tab}:checked ~ .tab-bar [for='tab-#{$tab}'] {
+        color: var(--text);
+        border-bottom-color: var(--accent);
+    }
 
-#tab-config:checked ~ #panel-config,
-#tab-session:checked ~ #panel-session {
-    display: flex;
+    #tab-#{$tab}:focus-visible ~ .tab-bar [for='tab-#{$tab}'] {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+    }
+
+    #tab-#{$tab}:checked ~ #panel-#{$tab} {
+        display: flex;
+    }
 }
 
 /* the history panel fills the column and stops there, less the tab bar above it,
@@ -652,19 +718,15 @@ body {
     transition-delay: 0.3s;
 }
 
-#instruction-prompt-block {
-    width: 100%;
-    field-sizing: content;
-    min-height: 3lh;
-    max-height: 16lh;
-    resize: none;
-}
+// 10 ── session ─────────────────────────────────────────────────────────────
 
-/* move history: scrolling move list with the nav buttons pinned to the bottom */
+/* the history panel is itself a .tab-panel, so its buttons and fields reuse the
+   section 7 look and only the sizes below are overridden */
 #panel-session {
     padding: 8px 0 0;
     overflow: hidden;
 
+    /* the move list takes the slack; the rows under it are pinned to the bottom */
     .move-history {
         flex: 1 1 auto;
         min-height: 0;
@@ -673,8 +735,7 @@ body {
         overflow-y: auto;
         list-style: none;
         font-variant-numeric: tabular-nums;
-        scrollbar-width: thin;
-        scrollbar-color: var(--line) transparent;
+        @include thin-scrollbar;
 
         li {
             display: grid;
@@ -718,7 +779,6 @@ body {
         padding: 8px;
         border-top: 1px solid var(--line);
 
-        /* reuses the .tab-panel button look, sized for the 4-column grid row */
         button {
             margin: 0;
             padding: 8px 0;
@@ -814,12 +874,14 @@ body {
         }
 
         /* resign is the destructive one */
-        #resign:hover {
+        #end-game:hover {
             color: var(--err);
             border-color: var(--err);
         }
     }
 }
+
+// 11 ── promotion ───────────────────────────────────────────────────────────
 
 /* promotion dialog: markup lives inside .cg-wrap so it reuses the board pieces */
 .promotion {
@@ -832,6 +894,7 @@ body {
         display: none;
     }
 
+    /* the column of choices, placed over the promoting pawn's file */
     .promotion-column {
         position: absolute;
         left: var(--promotion-left, 0%);
@@ -845,8 +908,7 @@ body {
     .promotion-choice {
         flex: 1 1 0;
         padding: 0;
-        /* matches the board's light squares */
-        background-color: #f0d9b5;
+        background-color: var(--promotion-bg);
         border: 0;
         cursor: pointer;
         transition: background-color 0.12s;
@@ -869,6 +931,8 @@ body {
         }
     }
 }
+
+// 12 ── help ────────────────────────────────────────────────────────────────
 
 /* help overlay: opened by the template ? buttons, filled in by main.ts */
 .help-overlay {
@@ -939,6 +1003,8 @@ body {
         }
     }
 }
+
+// 13 ── narrow ──────────────────────────────────────────────────────────────
 
 /* stack the sidebar under the board on narrow screens */
 @media (max-width: 760px) {
