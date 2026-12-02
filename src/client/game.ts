@@ -204,7 +204,7 @@ export function createGame(): Game {
             } else {
                 return result.error
             }
-        }
+        },
     }
 }
 
