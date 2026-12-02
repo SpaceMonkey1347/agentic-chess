@@ -67,5 +67,15 @@
             color: var(--text);
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         }
+
+        a {
+            color: #66b2ff;
+        }
+        a:visited {
+            color: #c58af9;
+        }
+        a:hover {
+            color: #99ccff;
+        }
     }
 }
