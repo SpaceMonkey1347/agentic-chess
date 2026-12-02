@@ -19,7 +19,16 @@ $accent-active: #cf9a53;
     --err: #cf7a74;
     --gap: 12px;
     --navbar-height: 52px;
+    --tab-bar-height: 41px;
     --sidebar-width: 340px;
+    /* height the board/sidebar row can occupy: what's left under the navbar */
+    --row-height: calc(100dvh - var(--navbar-height) - 2 * var(--gap));
+    /* square board: the smaller of the space left of the sidebar and the space
+       left under the navbar, so it fills the page without overflowing */
+    --board-size: min(
+        calc(100vw - var(--sidebar-width) - 3 * var(--gap)),
+        var(--row-height)
+    );
 }
 
 * {
@@ -105,13 +114,8 @@ body {
     justify-content: center;
 }
 
-/* square board: sized to the smaller of the space left of the sidebar and the
-   space left under the navbar, so it fills the page without overflowing */
 .chessground {
-    width: min(
-        calc(100vw - var(--sidebar-width) - 3 * var(--gap)),
-        calc(100dvh - var(--navbar-height) - 2 * var(--gap))
-    );
+    width: var(--board-size);
     aspect-ratio: 1;
     border-radius: 6px;
     /* chessground draws its coord labels partly outside the board box; clip
@@ -611,6 +615,12 @@ body {
     display: flex;
 }
 
+/* the history panel fills the column and stops there, less the tab bar above it,
+   so a long move list scrolls inside it with the nav buttons still on the bottom */
+#tab-session:checked ~ #panel-session {
+    max-height: calc(var(--row-height) - var(--tab-bar-height));
+}
+
 /* "Play Random Bot Instead": checking it collapses every setting above the
    toggle, so the panel closes up and the toggle becomes the panel's top.
    grid-template-rows 1fr→0fr animates an auto height to zero. */
@@ -948,5 +958,10 @@ body {
     #sidebar {
         flex: 1 1 auto;
         width: 100%;
+    }
+
+    /* the page scrolls in the stacked layout, so the history panel grows too */
+    #tab-session:checked ~ #panel-session {
+        max-height: none;
     }
 }
