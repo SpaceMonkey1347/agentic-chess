@@ -23,3 +23,7 @@ dist/
 # Agents
 .claude
 .kiro
+
+# local files
+/.local/
+/local/
