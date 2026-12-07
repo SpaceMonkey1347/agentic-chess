@@ -4,6 +4,8 @@ import { buildMovePrompt, defaultDrawOfferPrompt } from './prompt.ts'
 import { createHelpDialog } from './tooltip.ts'
 import { createSession } from './session.ts'
 import type { GameState } from './session.ts'
+import { createMoveHistory } from './history.ts'
+import type { MoveHistory } from './history.ts'
 import { checkConnection, createEndpointBot } from './endpoint.ts'
 import type { CheckResult, ConfigField, EndpointConfig } from './endpoint.ts'
 
@@ -262,13 +264,24 @@ if (boardEl) {
     // the random bot stands in for the endpoint: the sidebar toggle picks
     // which one answers, decided per turn so it can be flipped mid-game
     const endpointBot = createEndpointBot(readConfig)
+
+    // main owns the move-history panel and feeds it the session's move list;
+    // clicking a move walks the other way, through session.showPly
+    const sessionPanelEl = document.getElementById('panel-session')
+    let history: MoveHistory | null = null
     const session = createSession(
         boardEl,
         switchableBot(() =>
             playRandomBotToggle?.checked ? randomBot : endpointBot
         ),
-        { onStateChange: renderGameState }
+        {
+            onStateChange: renderGameState,
+            onHistory: (moves, shownPly) => history?.render(moves, shownPly),
+        }
     )
+    history = sessionPanelEl
+        ? createMoveHistory(sessionPanelEl, { showPly: session.showPly })
+        : null
 
     /**
      * Start Game and New Game both go through the connection check, so a bad

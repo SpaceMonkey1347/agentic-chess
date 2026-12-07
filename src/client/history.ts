@@ -13,23 +13,21 @@ export interface MoveHistory {
 /**
  * The move-history panel: lists the moves played and drives the review buttons
  * (first / previous / next / last). Picking a move shows the position after it.
+ * Everything is looked up inside `root`, the region this panel owns.
  */
-export function createMoveHistory({
-    showPly,
-}: MoveHistoryOptions): MoveHistory {
-    const listEl = document.querySelector<HTMLOListElement>(
-        '#panel-session .move-history'
-    )
+export function createMoveHistory(
+    root: HTMLElement,
+    { showPly }: MoveHistoryOptions
+): MoveHistory {
+    const listEl = root.querySelector<HTMLOListElement>('#move-history')
     const nav: Record<
         'first' | 'prev' | 'next' | 'last',
         HTMLButtonElement | null
     > = {
-        first: document.getElementById(
-            'move-first'
-        ) as HTMLButtonElement | null,
-        prev: document.getElementById('move-prev') as HTMLButtonElement | null,
-        next: document.getElementById('move-next') as HTMLButtonElement | null,
-        last: document.getElementById('move-last') as HTMLButtonElement | null,
+        first: root.querySelector<HTMLButtonElement>('#move-first'),
+        prev: root.querySelector<HTMLButtonElement>('#move-prev'),
+        next: root.querySelector<HTMLButtonElement>('#move-next'),
+        last: root.querySelector<HTMLButtonElement>('#move-last'),
     }
 
     /** the list as it was last drawn, so the buttons know what to step through */

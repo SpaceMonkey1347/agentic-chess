@@ -5,12 +5,12 @@ import type { PositionView } from './board.ts'
 import { createGame, opposite } from './game.ts'
 import type {
     DrawDecision,
+    MoveRecord,
     MoveSource,
     PromotionPiece,
     Side,
     TurnDecision,
 } from './game.ts'
-import { createMoveHistory } from './history.ts'
 
 /** how long the bot "thinks" before replying, so its move animates */
 const BOT_MOVE_DELAY_MS = 300
@@ -30,6 +30,8 @@ export interface Session {
     regenerate(): void
     /** drop the in-flight AI move, leaving it the AI's turn */
     cancelTurn(): void
+    /** show the position after `ply` moves; `moves.length` goes back to live */
+    showPly(ply: number): void
 }
 
 /** what the sidebar needs to know to show the right controls */
@@ -49,6 +51,8 @@ export interface GameState {
 export interface SessionOptions {
     /** called on every change to the running / finished state */
     onStateChange?(state: GameState): void
+    /** the move list or the reviewed ply changed */
+    onHistory?(moves: MoveRecord[], shownPly: number): void
 }
 
 const errorMessage = (error: unknown): string =>
@@ -63,7 +67,7 @@ export function createSession(
     bot: MoveSource,
     options: SessionOptions = {}
 ): Session {
-    const { onStateChange } = options
+    const { onStateChange, onHistory } = options
     const game = createGame()
     const view = createBoardView(element, {
         onMove: (orig: Key, dest: Key) => onPlayerMove(orig, dest),
@@ -120,8 +124,6 @@ export function createSession(
         view.cancelMove()
         render()
     }
-
-    const history = createMoveHistory({ showPly })
 
     /** the game moved on, so stop reviewing the past */
     const goLive = () => {
@@ -209,7 +211,7 @@ export function createSession(
         const moves = game.moves()
         view.render(reviewing === null ? liveView() : pastView(reviewing))
         renderResult()
-        history.render(moves, reviewing ?? moves.length)
+        onHistory?.(moves, reviewing ?? moves.length)
         notifyState()
     }
 
@@ -485,5 +487,6 @@ export function createSession(
         answerDrawOffer,
         regenerate,
         cancelTurn,
+        showPly,
     }
 }
