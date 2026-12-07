@@ -46,7 +46,9 @@ export function createHelpDialog(helpDialog: HTMLDialogElement) {
         .forEach((button) => {
             button.addEventListener('click', () => {
                 const help =
-                    templateHelp[button.dataset.help as keyof typeof templateHelp]
+                    templateHelp[
+                        button.dataset.help as keyof typeof templateHelp
+                    ]
                 if (!help || !helpDialog) {
                     return
                 }
