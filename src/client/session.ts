@@ -1,7 +1,6 @@
 import type { Key } from '@lichess-org/chessground/types'
 
-import { askPromotion, createBoardView } from './board.ts'
-import type { PositionView } from './board.ts'
+import type { BoardView, PositionView } from './board.ts'
 import { createGame, opposite } from './game.ts'
 import type {
     DrawDecision,
@@ -53,25 +52,30 @@ export interface SessionOptions {
     onStateChange?(state: GameState): void
     /** the move list or the reviewed ply changed */
     onHistory?(moves: MoveRecord[], shownPly: number): void
+    /** the text to show under the move list: the result, or a status note */
+    onStatus?(text: string | undefined): void
+    /** the AI's draw offer appeared, or was answered */
+    onDrawOffer?(open: boolean): void
 }
 
 const errorMessage = (error: unknown): string =>
     error instanceof Error ? error.message : String(error)
 
 /**
- * Runs a game against `bot` on the board in `element`: the player moves with
- * the mouse, the bot answers, and promotions go through the promotion dialog.
+ * Runs a game against `bot` on the given board `view`: the player moves with
+ * the mouse, the bot answers, and promotions go through the view's dialog.
+ * Knows nothing about the DOM — everything leaves through the callbacks.
  */
 export function createSession(
-    element: HTMLElement,
+    view: BoardView,
     bot: MoveSource,
     options: SessionOptions = {}
 ): Session {
-    const { onStateChange, onHistory } = options
+    const { onStateChange, onHistory, onStatus, onDrawOffer } = options
     const game = createGame()
-    const view = createBoardView(element, {
-        onMove: (orig: Key, dest: Key) => onPlayerMove(orig, dest),
-    })
+
+    // the board reports a dropped piece here; everything after is game logic
+    view.onMove((orig: Key, dest: Key) => onPlayerMove(orig, dest))
 
     let inProgress = false
     let thinking = false
@@ -133,15 +137,9 @@ export function createSession(
     /** a one-off message under the move list, e.g. a declined draw or an error */
     let statusNote: string | undefined
 
-    /** show the result, or the note while the game is still running */
+    /** report the result, or the note while the game is still running */
     const renderResult = () => {
-        const el = document.getElementById('game-status')
-        if (!el) {
-            return
-        }
-        const text = game.result() ?? statusNote
-        el.textContent = text ?? ''
-        el.hidden = !text
+        onStatus?.(game.result() ?? statusNote)
     }
 
     const setStatusNote = (note: string | undefined) => {
@@ -149,23 +147,17 @@ export function createSession(
         renderResult()
     }
 
-    /** the AI's draw offer stays on screen until the player answers it */
+    /** the AI's draw offer stays open until the player answers it */
     let drawOfferOpen = false
 
     const showDrawOffer = () => {
         drawOfferOpen = true
-        const el = document.getElementById('draw-offer')
-        if (el) {
-            el.hidden = false
-        }
+        onDrawOffer?.(true)
     }
 
     const hideDrawOffer = () => {
         drawOfferOpen = false
-        const el = document.getElementById('draw-offer')
-        if (el) {
-            el.hidden = true
-        }
+        onDrawOffer?.(false)
     }
 
     const aiToMove = () => game.turn() !== playerSide() && !game.isOver()
@@ -289,7 +281,7 @@ export function createSession(
     const scheduleBotMove = () => {
         const token = ++botMoveToken
         setThinking(true)
-        window.setTimeout(() => {
+        setTimeout(() => {
             if (token === botMoveToken) {
                 void playBotMove(token)
             }
@@ -321,11 +313,10 @@ export function createSession(
             applyPlayerMove(orig, dest)
             return
         }
-        const chosen = await askPromotion({
+        const chosen = await view.askPromotion({
             color: game.turn() === 'w' ? 'white' : 'black',
             key: dest,
             orientation: playingAs,
-            board: element,
         })
         if (!chosen) {
             // cancelled — chessground already moved the pawn, so put it back

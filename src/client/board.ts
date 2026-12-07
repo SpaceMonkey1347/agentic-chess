@@ -58,23 +58,23 @@ export interface BoardView {
     cancelMove(): void
     /** play a queued premove, if the position allows it */
     playPremove(): void
-}
-
-export interface BoardViewOptions {
-    /** the player dropped a piece somewhere */
-    onMove(orig: Key, dest: Key): void
+    /** register the handler for a player's move; the last call wins */
+    onMove(handler: (orig: Key, dest: Key) => void): void
+    /** ask the player which piece a pawn promotes to */
+    askPromotion(
+        request: Omit<PromotionRequest, 'board'>
+    ): Promise<PromotionPiece | null>
 }
 
 /** The only module that talks to chessground. */
-export function createBoardView(
-    element: HTMLElement,
-    { onMove }: BoardViewOptions
-): BoardView {
+export function createBoardView(element: HTMLElement): BoardView {
     // the promotion dialog lives inside the board element so it can reuse the
     // board's piece art, but chessground empties that element every time it
     // builds the board — including the orientation change on a new game's
     // first render. keep the reference and re-insert it after every render.
     const promotionEl = document.getElementById('promotion')
+
+    let moveHandler: ((orig: Key, dest: Key) => void) | null = null
 
     const ground = Chessground(element, {
         draggable: { enabled: false },
@@ -87,7 +87,7 @@ export function createBoardView(
             free: false,
             dests: new Map(),
             events: {
-                after: (orig: Key, dest: Key) => onMove(orig, dest),
+                after: (orig: Key, dest: Key) => moveHandler?.(orig, dest),
             },
         },
     })
@@ -106,6 +106,10 @@ export function createBoardView(
         },
         cancelMove: () => ground.cancelMove(),
         playPremove: () => ground.playPremove(),
+        onMove: (handler) => {
+            moveHandler = handler
+        },
+        askPromotion: (request) => askPromotion({ ...request, board: element }),
     }
 }
 

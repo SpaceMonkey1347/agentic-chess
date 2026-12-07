@@ -2,6 +2,7 @@ import { randomBot, switchableBot } from './game.ts'
 import type { Side } from './game.ts'
 import { buildMovePrompt, defaultDrawOfferPrompt } from './prompt.ts'
 import { createHelpDialog } from './tooltip.ts'
+import { createBoardView } from './board.ts'
 import { createSession } from './session.ts'
 import type { GameState } from './session.ts'
 import { createMoveHistory } from './history.ts'
@@ -265,18 +266,39 @@ if (boardEl) {
     // which one answers, decided per turn so it can be flipped mid-game
     const endpointBot = createEndpointBot(readConfig)
 
+    // the session hands its status line and draw-offer state out; main draws
+    // them in the panel it owns
+    const gameStatusEl = document.getElementById('game-status')
+    const drawOfferEl = document.getElementById('draw-offer')
+    const renderStatus = (text?: string) => {
+        if (!gameStatusEl) {
+            return
+        }
+        gameStatusEl.textContent = text ?? ''
+        gameStatusEl.hidden = !text
+    }
+    const renderDrawOffer = (open: boolean) => {
+        if (drawOfferEl) {
+            drawOfferEl.hidden = !open
+        }
+    }
+
+    const boardView = createBoardView(boardEl)
+
     // main owns the move-history panel and feeds it the session's move list;
     // clicking a move walks the other way, through session.showPly
     const sessionPanelEl = document.getElementById('panel-session')
     let history: MoveHistory | null = null
     const session = createSession(
-        boardEl,
+        boardView,
         switchableBot(() =>
             playRandomBotToggle?.checked ? randomBot : endpointBot
         ),
         {
             onStateChange: renderGameState,
             onHistory: (moves, shownPly) => history?.render(moves, shownPly),
+            onStatus: renderStatus,
+            onDrawOffer: renderDrawOffer,
         }
     )
     history = sessionPanelEl
