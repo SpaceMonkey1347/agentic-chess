@@ -4,9 +4,8 @@ import { buildMovePrompt, defaultDrawOfferPrompt } from './prompt.ts'
 import { createHelpDialog } from './tooltip.ts'
 import { createBoardView } from './board.ts'
 import { createSession } from './session.ts'
-import type { GameState } from './session.ts'
-import { createMoveHistory } from './history.ts'
-import type { MoveHistory } from './history.ts'
+import type { GameState, Session } from './session.ts'
+import { createSessionPanel } from './sessionPanel.ts'
 import { checkConnection, createEndpointBot } from './endpoint.ts'
 import type { CheckResult, ConfigField, EndpointConfig } from './endpoint.ts'
 
@@ -125,19 +124,6 @@ const connectionResultEl = document.getElementById('connection-result')
 const startButton = document.getElementById(
     'start-game'
 ) as HTMLButtonElement | null
-const playButton = document.getElementById(
-    'play-game'
-) as HTMLButtonElement | null
-const endGameButton = document.getElementById(
-    'end-game'
-) as HTMLButtonElement | null
-const drawButton = document.getElementById('draw') as HTMLButtonElement | null
-const regenerateButton = document.getElementById(
-    'regenerate-move'
-) as HTMLButtonElement | null
-const cancelButton = document.getElementById(
-    'cancel-ai-move'
-) as HTMLButtonElement | null
 const playRandomBotToggle = document.getElementById(
     'play-random-bot'
 ) as HTMLInputElement | null
@@ -203,46 +189,6 @@ const clearConnectionResult = () => {
     }
 }
 
-/** the last state the session reported, so a failed check can restore it */
-let gameState: GameState = {
-    inProgress: false,
-    over: false,
-    thinking: false,
-    canRegenerate: false,
-    playerMoved: false,
-}
-
-/** show only the controls the current game state allows */
-const renderGameState = (state: GameState) => {
-    gameState = state
-    const running = state.inProgress && !state.over
-    if (startButton) {
-        startButton.disabled = running
-        startButton.textContent = running ? 'Game in progress' : 'Start Game'
-    }
-    // resign and draw only make sense while a game is live
-    if (endGameButton) {
-        endGameButton.disabled = !running
-        endGameButton.textContent = state.playerMoved ? 'Resign' : 'Abort Game'
-    }
-    if (drawButton) {
-        drawButton.disabled = !running
-    }
-    // a new game only makes sense once the last one is over
-    if (playButton) {
-        playButton.disabled = running
-        playButton.textContent = state.over ? 'New Game' : 'Start Game'
-    }
-    // regenerate is offered while the AI is to move or has just moved
-    if (regenerateButton) {
-        regenerateButton.disabled = !state.canRegenerate
-    }
-    // cancel only while a request is actually in flight
-    if (cancelButton) {
-        cancelButton.hidden = !state.thinking
-    }
-}
-
 const fenInput = document.getElementById('fen-input') as HTMLInputElement | null
 
 const boardEl = document.getElementById('chessboard')
@@ -265,45 +211,63 @@ if (boardEl) {
     // the random bot stands in for the endpoint: the sidebar toggle picks
     // which one answers, decided per turn so it can be flipped mid-game
     const endpointBot = createEndpointBot(readConfig)
-
-    // the session hands its status line and draw-offer state out; main draws
-    // them in the panel it owns
-    const gameStatusEl = document.getElementById('game-status')
-    const drawOfferEl = document.getElementById('draw-offer')
-    const renderStatus = (text?: string) => {
-        if (!gameStatusEl) {
-            return
-        }
-        gameStatusEl.textContent = text ?? ''
-        gameStatusEl.hidden = !text
-    }
-    const renderDrawOffer = (open: boolean) => {
-        if (drawOfferEl) {
-            drawOfferEl.hidden = !open
-        }
-    }
-
     const boardView = createBoardView(boardEl)
 
-    // main owns the move-history panel and feeds it the session's move list;
-    // clicking a move walks the other way, through session.showPly
+    // the session tab owns its own DOM: move list, status, draw offer and the
+    // game controls; main only wires the actions and the state it reports
     const sessionPanelEl = document.getElementById('panel-session')
-    let history: MoveHistory | null = null
-    const session = createSession(
+    let session: Session
+    const sessionPanel = sessionPanelEl
+        ? createSessionPanel(sessionPanelEl, {
+              onNewGame: () => void startValidatedGame(),
+              onEndGame: () => {
+                  // resign if abort unavailable
+                  session.abort()
+                  session.resign()
+              },
+              onOfferDraw: () => session.offerDraw(),
+              onAnswerDraw: (accept) => session.answerDrawOffer(accept),
+              onRegenerate: () => session.regenerate(),
+              onCancel: () => session.cancelTurn(),
+              onReview: (ply) => session.showPly(ply),
+          })
+        : null
+
+    /** the last state the session reported, so a failed check can restore it */
+    let gameState: GameState = {
+        inProgress: false,
+        over: false,
+        thinking: false,
+        canRegenerate: false,
+        playerMoved: false,
+    }
+
+    /** the session tab draws itself; the config tab's Start button is here */
+    const renderGameState = (state: GameState) => {
+        gameState = state
+        sessionPanel?.renderState(state)
+        const running = state.inProgress && !state.over
+        if (startButton) {
+            startButton.disabled = running
+            startButton.textContent = running
+                ? 'Game in progress'
+                : 'Start Game'
+        }
+    }
+
+    session = createSession(
         boardView,
         switchableBot(() =>
             playRandomBotToggle?.checked ? randomBot : endpointBot
         ),
         {
             onStateChange: renderGameState,
-            onHistory: (moves, shownPly) => history?.render(moves, shownPly),
-            onStatus: renderStatus,
-            onDrawOffer: renderDrawOffer,
+            onHistory: (moves, shownPly) =>
+                sessionPanel?.renderHistory(moves, shownPly),
+            onStatus: (text) => sessionPanel?.renderStatus(text),
+            onDrawOffer: (open) => sessionPanel?.renderDrawOffer(open),
         }
     )
-    history = sessionPanelEl
-        ? createMoveHistory(sessionPanelEl, { showPly: session.showPly })
-        : null
 
     /**
      * Start Game and New Game both go through the connection check, so a bad
@@ -323,10 +287,7 @@ if (boardEl) {
             startButton.disabled = true
             startButton.textContent = 'Checking…'
         }
-        if (endGameButton) {
-            endGameButton.disabled = false
-            endGameButton.textContent = 'Abort Game'
-        }
+        sessionPanel?.renderChecking()
         let result: CheckResult
         try {
             result = await checkConnection(readConfig())
@@ -361,19 +322,4 @@ if (boardEl) {
     const start = () => void startValidatedGame()
 
     startButton?.addEventListener('click', start)
-    playButton?.addEventListener('click', start)
-    endGameButton?.addEventListener('click', () => {
-        // resign if abort unavailable
-        session.abort()
-        session.resign()
-    })
-    drawButton?.addEventListener('click', session.offerDraw)
-    document
-        .getElementById('accept-draw')
-        ?.addEventListener('click', () => session.answerDrawOffer(true))
-    document
-        .getElementById('decline-draw')
-        ?.addEventListener('click', () => session.answerDrawOffer(false))
-    regenerateButton?.addEventListener('click', session.regenerate)
-    cancelButton?.addEventListener('click', session.cancelTurn)
 }
